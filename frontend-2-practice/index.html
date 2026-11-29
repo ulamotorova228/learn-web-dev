@@ -1,14 +1,105 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="page">
-      <!-- Перенесите вашу верстку. Удалите статичные данные. Подключите скрипт -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Выбор даты и времени — Дуб &amp; Бритва</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page">
+
+  <header class="header">
+    <div class="header__inner">
+      <a class="logo" href="#">ДУБ &amp; БРИТВА</a>
+      <nav class="menu">
+        <a class="menu__link" href="#">Услуги</a>
+        <a class="menu__link" href="#">Галерея</a>
+        <a class="menu__link" href="#">Команда</a>
+        <a class="menu__link" href="#">Отзывы</a>
+        <a class="menu__link" href="#">Контакты</a>
+      </nav>
     </div>
-  </body>
+  </header>
+
+  <main class="main">
+
+    <!-- Индикатор шагов -->
+    <ol class="steps">
+      <li class="step step--done"><span class="step__circle">✓</span><span class="step__label">Мастер</span></li>
+      <li class="step step--done"><span class="step__circle">✓</span><span class="step__label">Услуга</span></li>
+      <li class="step step--current"><span class="step__circle">3</span><span class="step__label">Дата и время</span></li>
+      <li class="step"><span class="step__circle">4</span><span class="step__label">Контакты</span></li>
+      <li class="step"><span class="step__circle">5</span><span class="step__label">Подтверждение</span></li>
+    </ol>
+
+    <section class="intro">
+      <a class="back-link" href="#">← Назад</a>
+      <h1 class="title">Выберите дату и время</h1>
+      <p class="subtitle">Стрижка + борода · 90 мин · Артём Волков</p>
+    </section>
+
+    <div class="booking">
+
+      <!-- Календарь -->
+      <section class="card calendar">
+        <div class="calendar__head">
+          <h2 class="calendar__month" id="calendar-month">Декабрь 2026</h2>
+          <div class="calendar__arrows">
+            <button class="arrow" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+            <button class="arrow" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+
+        <div class="calendar__weekdays">
+          <span class="weekday">Пн</span>
+          <span class="weekday">Вт</span>
+          <span class="weekday">Ср</span>
+          <span class="weekday">Чт</span>
+          <span class="weekday">Пт</span>
+          <span class="weekday">Сб</span>
+          <span class="weekday">Вс</span>
+        </div>
+
+        <div class="calendar__days" id="calendar-days"></div>
+      </section>
+
+      <!-- Свободное время -->
+      <section class="card slots">
+        <h2 class="slots__title" id="slots-title">Свободное время</h2>
+
+        <div class="slots__grid" id="slots-grid"></div>
+
+        <ul class="legend">
+          <li class="legend__item"><span class="legend__mark legend__mark--free"></span>Свободно</li>
+          <li class="legend__item"><span class="legend__mark legend__mark--selected"></span>Выбрано</li>
+          <li class="legend__item"><span class="legend__mark legend__mark--busy"></span>Занято</li>
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- Итог выбора -->
+    <section class="summary">
+      <div class="summary__text">
+        <p class="summary__label">Вы выбрали</p>
+        <p class="summary__value" id="summary-value"></p>
+      </div>
+      <button class="button" id="next-button" type="button" disabled>Далее</button>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="footer__logo">ДУБ &amp; БРИТВА</span>
+      <span class="footer__contacts">г. Москва, ул. Тверская, 15 · +7 (495) 123-45-67</span>
+      <span class="footer__copy">© 2026 Дуб &amp; Бритва</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
 </html>

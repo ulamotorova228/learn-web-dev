@@ -1,13 +1,474 @@
-/* Стили страницы.
-   Скопируйте с предудущей практики. */
+/* ===== Переменные (палитра из макета) ===== */
+:root {
+  --bg: #F5EFE6;
+  --white: #FFFFFF;
+  --text: #1F1A17;
+  --copper: #8C4A2F;
+  --copper-dark: #6F3820;
+  --gold: #C9A24D;
+  --border: #D9D2C7;
+  --muted: #8A8178;
 
-* {
-  margin: 0;
-  padding: 0;
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", Arial, sans-serif;
+}
+
+/* ===== Сброс и база ===== */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
-  min-height: 100vh;
-  font-family: sans-serif;
+  margin: 0;
+}
+
+.page {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ===== Шапка ===== */
+.header {
+  background-color: var(--white);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 16px 48px;
+}
+
+.logo {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--copper);
+}
+
+.menu {
+  display: flex;
+  gap: 28px;
+}
+
+.menu__link {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.menu__link:hover {
+  color: var(--copper);
+}
+
+/* ===== Основной контейнер ===== */
+.main {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0 48px 32px;
+}
+
+/* ===== Индикатор шагов ===== */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 24px 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.step:not(:last-child) {
+  flex: 1;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  margin-left: 4px;
+  background-color: var(--border);
+}
+
+.step__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--border);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.step--done,
+.step--current {
+  color: var(--copper);
+}
+
+.step--done .step__circle,
+.step--current .step__circle {
+  background-color: var(--copper);
+  color: var(--white);
+}
+
+.step--done::after {
+  background-color: var(--copper);
+}
+
+.step--current {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ===== Заголовок страницы ===== */
+.intro {
+  margin-bottom: 28px;
+  padding-top: 24px;
+}
+
+.back-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--copper);
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: var(--copper-dark);
+  text-decoration: underline;
+}
+
+.title {
+  margin: 8px 0;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ===== Карточки ===== */
+.booking {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  margin-bottom: 28px;
+}
+
+.card {
+  padding: 24px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* ===== Календарь ===== */
+.calendar {
+  flex: 0 0 516px;
+}
+
+.calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.calendar__month {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.calendar__arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.arrow {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--copper);
+  transition: background-color 0.2s;
+}
+
+.arrow:hover:not(:disabled) {
+  background-color: var(--bg);
+}
+
+.arrow:disabled {
+  color: var(--border);
+  cursor: not-allowed;
+}
+
+.calendar__weekdays,
+.calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 8px;
+}
+
+.calendar__weekdays {
+  margin-bottom: 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.day {
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 15px;
+  color: var(--text);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.day:hover:not(:disabled) {
+  background-color: var(--bg);
+  color: var(--copper);
+}
+
+.day--selected,
+.day--selected:hover:not(:disabled) {
+  background-color: var(--copper);
+  color: var(--white);
+  font-weight: 500;
+}
+
+.day--other,
+.day--full,
+.day--past {
+  color: var(--border);
+  cursor: default;
+}
+
+/* Прошедшие дни: приглушены и не кликаются */
+.day--past {
+  cursor: not-allowed;
+}
+
+/* ===== Свободное время ===== */
+.slots {
+  flex: 1;
+}
+
+.slots__title {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+.slots__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 12px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--white);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.slot:hover:not(:disabled) {
+  border-color: var(--copper);
+  color: var(--copper);
+  box-shadow: 0 2px 8px rgba(140, 74, 47, 0.2);
+}
+
+.slot--selected,
+.slot--selected:hover:not(:disabled) {
+  border-color: var(--copper);
+  background-color: var(--copper);
+  color: var(--white);
+}
+
+/* Занятые слоты: серый фон, серый текст, курсор «нельзя» */
+.slot--busy {
+  border-color: var(--border);
+  background-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.slot__time {
+  line-height: 1.1;
+}
+
+.slot__note {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Сообщение, если на день нет свободных слотов */
+.slots__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ===== Легенда ===== */
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend__mark {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.legend__mark--free {
+  background-color: var(--white);
+}
+
+.legend__mark--selected {
+  border-color: var(--copper);
+  background-color: var(--copper);
+}
+
+.legend__mark--busy {
+  background-color: var(--border);
+}
+
+/* ===== Итоговая панель ===== */
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.summary__label {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.summary__value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ===== Кнопка ===== */
+.button {
+  height: 48px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--copper);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--white);
+  transition: background-color 0.2s;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--copper-dark);
+}
+
+/* Кнопка неактивна, пока не выбрано время */
+.button:disabled {
+  background-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* ===== Подвал ===== */
+.footer {
+  background-color: var(--text);
+  color: var(--border);
+}
+
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 32px 48px;
+  font-size: 14px;
+}
+
+.footer__logo {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--bg);
+}
+
+.footer__copy {
+  font-size: 13px;
+  color: var(--muted);
 }
