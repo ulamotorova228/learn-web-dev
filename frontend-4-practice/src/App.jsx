@@ -1,57 +1,161 @@
-// App — корневой компонент приложения.
-//
-// ЗАДАНИЕ
-// --------
-// Перенесите свою страницу выбора даты и времени из нативного JS
-// на React. У вас уже есть:
-//   - готовая вёрстка (HTML);
-//   - готовые стили (CSS);
-//   - рабочий код на нативном JS (валидация дат, рендер календаря,
-//     обработчики кликов, выбор слота).
-//
-// Теперь нужно то же самое сделать в React.
-//
-// ЧТО НУЖНО СДЕЛАТЬ
-// ------------------
-// 1. Разбить страницу на компоненты. Как именно — решайте сами.
-//    Обычно выделяют: шапку, подвал, календарь, сетку слотов,
-//    нижнюю панель.
-//
-// 2. Перенести вёрстку из HTML в JSX. Стили оставить как есть,
-//    просто положить их в тот же проект (например, в src/styles/
-//    или рядом с компонентами).
-//
-// 3. Заменить нативное состояние (переменные + прямые манипуляции
-//    с DOM) на useState. Какие именно данные должны жить в состоянии —
-//    подумайте сами. Скорее всего: текущий месяц, выбранный день,
-//    выбранное время, массив слотов.
-//
-// 4. Рендер календаря и слотов делать через JSX и .map(),
-//    без innerHTML и querySelector.
-//
-// 5. Обработчики кликов — через onClick прямо в JSX,
-//    без addEventListener.
-//
-// 6. Функции для работы с датами, которые вы уже написали
-//    на нативном JS (построение сетки календаря, сравнение дат,
-//    проверка «не раньше сегодня»), можно переиспользовать.
-//    Они чистые — не зависят от React. Создайте файл
-//    src/utils/date.js и перенесите их туда.
-//
-//
-// ПОДСКАЗКА
-// ---------
-// Если что-то не работает или непонятно, как перевести нативный
-// код на React — вернитесь к лекции. Там разбирались все
-// основные приёмы: состояние, пропсы, рендер списков, колбэки.
-//
-// Ниже — пустой каркас. Здесь можно начать писать.
+import { useState, useEffect } from 'react';
+import Header from './components/Header';
+import Steps from './components/Steps';
+import Calendar from './components/Calendar';
+import TimeSlots from './components/TimeSlots';
+import BottomBar from './components/BottomBar';
+import Footer from './components/Footer';
+import { fetchToday, fetchSlots } from './api';
+import { formatSelection } from './data/date';
+import './styles/styles.css';
 
 function App() {
+  // «Сегодня» приходит с сервера. Пока null, данных ещё нет
+  const [today, setToday] = useState(null);
+  const [todayError, setTodayError] = useState(null);
+
+  const [currentYear, setCurrentYear] = useState(null);
+  const [currentMonth, setCurrentMonth] = useState(null); // 0 = январь
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+
+  // Слоты: свои три состояния — данные, загрузка, ошибка
+  const [slots, setSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(true);
+  const [slotsError, setSlotsError] = useState(null);
+
+  // 1. При открытии страницы запрашиваем «сегодня» (один раз, поэтому [])
+  useEffect(() => {
+    let ignore = false;
+
+    fetchToday()
+      .then((data) => {
+        if (ignore) return;
+        const date = new Date(data.year, data.month, data.day);
+        setToday(date);
+        setCurrentYear(date.getFullYear());
+        setCurrentMonth(date.getMonth());
+        setSelectedDate(date); // день по умолчанию — «сегодня»
+      })
+      .catch((error) => {
+        if (!ignore) setTodayError(error.message);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // 2. Слоты запрашиваем при каждой смене выбранного дня
+  useEffect(() => {
+    if (!selectedDate) return;
+
+    // Защита от гонок: если день сменили до прихода ответа, сработает cleanup,
+    // ignore станет true, и устаревший ответ будет проигнорирован
+    let ignore = false;
+
+    fetchSlots(selectedDate)
+      .then((data) => {
+        if (ignore) return;
+        setSlots(data.slots);
+        setSlotsLoading(false);
+      })
+      .catch((error) => {
+        if (ignore) return;
+        setSlotsError(error.message);
+        setSlotsLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [selectedDate]);
+
+  function handleDayClick(date) {
+    setSelectedDate(date);
+    setSelectedTime(null);   // при смене дня время сбрасываем
+    setSlotsLoading(true);   // сразу показываем «Загрузка слотов…»
+    setSlotsError(null);
+  }
+
+  function handleTimeClick(time) {
+    setSelectedTime(time);
+  }
+
+  function changeMonth(step) {
+    // Date сама переносит месяц через границу года (декабрь + 1 = январь)
+    const next = new Date(currentYear, currentMonth + step, 1);
+    setCurrentYear(next.getFullYear());
+    setCurrentMonth(next.getMonth());
+  }
+
+  function handleNext() {
+    alert('Вы выбрали: ' + formatSelection(selectedDate, selectedTime));
+  }
+
+  // Пока «сегодня» не пришло: загрузка или ошибка вместо календаря
+  if (!today) {
+    return (
+      <div className="page">
+        <Header />
+        <main className="main">
+          <Steps current={3} />
+          {todayError ? (
+            <p className="status status--error">
+              Не удалось загрузить данные: {todayError}. Попробуйте обновить страницу.
+            </p>
+          ) : (
+            <p className="status">Загрузка…</p>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Нельзя листать в прошлое: стрелка «‹» неактивна в месяце «сегодня»
+  const canGoPrev = !(
+    currentYear === today.getFullYear() && currentMonth === today.getMonth()
+  );
+
   return (
-    <div>
-      {/* Начните отсюда. Например, разметьте .page, добавьте шапку,
-            основную область, подвал. */}
+    <div className="page">
+      <Header />
+
+      <main className="main">
+        <Steps current={3} />
+
+        <section className="intro">
+          <a className="back-link" href="#">← Назад</a>
+          <h1 className="title">Выберите дату и время</h1>
+          <p className="subtitle">Стрижка + борода · 90 мин · Артём Волков</p>
+        </section>
+
+        <div className="booking">
+          <Calendar
+            year={currentYear}
+            month={currentMonth}
+            today={today}
+            selectedDate={selectedDate}
+            canGoPrev={canGoPrev}
+            onPrev={() => changeMonth(-1)}
+            onNext={() => changeMonth(1)}
+            onDayClick={handleDayClick}
+          />
+          <TimeSlots
+            date={selectedDate}
+            slots={slots}
+            loading={slotsLoading}
+            error={slotsError}
+            selectedTime={selectedTime}
+            onTimeClick={handleTimeClick}
+          />
+        </div>
+
+        <BottomBar date={selectedDate} time={selectedTime} onNext={handleNext} />
+      </main>
+
+      <Footer />
     </div>
   );
 }
